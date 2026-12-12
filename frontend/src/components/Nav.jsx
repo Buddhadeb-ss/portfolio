@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Sun, Moon } from "lucide-react";
-import { useTheme } from "next-themes";
+import { Cpu, Flashlight, FlashlightOff, Power } from "lucide-react";
 import Logo from "./Logo";
 import StatusLed from "./hardware/StatusLed";
 
@@ -12,39 +11,23 @@ const links = [
   { to: "/about", label: "About" },
 ];
 
-function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const dark = mounted && resolvedTheme === "dark";
-  return (
-    <button
-      data-testid="theme-toggle-button"
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      className="relative flex h-9 w-9 items-center justify-center rounded-full border border-border/70 text-foreground/80 hover:text-foreground hover:border-foreground/40 transition-colors duration-300"
-    >
-      <motion.span
-        key={dark ? "moon" : "sun"}
-        initial={{ rotate: -60, opacity: 0, scale: 0.6 }}
-        animate={{ rotate: 0, opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="flex"
-      >
-        {dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-      </motion.span>
-    </button>
-  );
-}
-
-export default function Nav() {
+export default function Nav({
+  onOpenBench,
+  droneActive,
+  onToggleDrone,
+  lightOn,
+  onToggleLight,
+}) {
   const { pathname } = useLocation();
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+  }, []);
   return (
     <motion.header
       initial={{ y: -32, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-x-0 top-0 z-40 border-b border-border/40 bg-background/70 backdrop-blur-xl"
+      className="fixed inset-x-0 top-0 z-40 border-b border-border/40 bg-background/80 backdrop-blur-xl"
       data-testid="site-navigation"
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:px-10">
@@ -95,7 +78,54 @@ export default function Nav() {
               )}
             </NavLink>
           ))}
-          <ThemeToggle />
+          <div className="flex items-center gap-1.5">
+            {droneActive && onToggleLight && (
+              <button
+                type="button"
+                onClick={onToggleLight}
+                data-testid="nav-drone-light-toggle"
+                title={lightOn ? "Turn off drone spotlight" : "Turn on drone spotlight"}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[11px] transition-colors duration-300 ${
+                  lightOn
+                    ? "border-sky-300/60 bg-sky-400/15 text-sky-200 hover:bg-sky-400/25"
+                    : "border-rose-500/60 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
+                }`}
+              >
+                {lightOn ? <Flashlight className="h-3.5 w-3.5" /> : <FlashlightOff className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">{lightOn ? "Light ON" : "Light OFF"}</span>
+              </button>
+            )}
+
+            {onToggleDrone && (
+              <button
+                type="button"
+                onClick={onToggleDrone}
+                data-testid="nav-drone-power-toggle"
+                title={droneActive ? "Turn off drone & spotlight mode" : "Turn on drone & spotlight mode"}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 font-mono text-[11px] transition-colors duration-300 ${
+                  droneActive
+                    ? "border-sky-400/50 bg-sky-500/15 text-sky-300 hover:bg-sky-500/25"
+                    : "border-border/70 text-muted-foreground hover:text-foreground hover:border-foreground/40"
+                }`}
+              >
+                <Power className="h-3.5 w-3.5" />
+                <span>{droneActive ? "Drone OFF" : "Drone ON"}</span>
+              </button>
+            )}
+
+            {onOpenBench && (
+              <button
+                type="button"
+                onClick={onOpenBench}
+                data-testid="nav-drone-bench-button"
+                title="Open Drone Pre-Flight Wiring Bench"
+                className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-border/70 px-2.5 py-1.5 font-mono text-[11px] text-muted-foreground hover:text-foreground hover:border-foreground/40 transition-colors duration-300"
+              >
+                <Cpu className="h-3.5 w-3.5" />
+                <span>Bench</span>
+              </button>
+            )}
+          </div>
         </nav>
       </div>
     </motion.header>
